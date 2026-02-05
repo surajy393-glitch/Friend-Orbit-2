@@ -503,15 +503,15 @@ async def log_interaction(person_id: str):
         raise HTTPException(status_code=404, detail="Person not found")
     
     previous_score = person.get('gravity_score', 0)
-    previous_distance = person.get('distance_from_sun', 280)  # Max distance if not set
+    previous_distance = person.get('distance_from_sun', 180)  # Max distance if not set
     
     # Boost gravity score by 2% (max 100)
     new_score = min(100, previous_score + 2)
     
-    # Calculate new distance: 0% gravity = 280px (farthest), 100% = 60px (closest)
+    # Calculate new distance: 0% gravity = 180px (farthest), 100% = 50px (closest)
     # Distance decreases as gravity increases
-    MAX_DISTANCE = 280
-    MIN_DISTANCE = 60
+    MAX_DISTANCE = 180
+    MIN_DISTANCE = 50
     new_distance = MAX_DISTANCE - ((new_score / 100) * (MAX_DISTANCE - MIN_DISTANCE))
     
     now = datetime.now(timezone.utc).isoformat()
