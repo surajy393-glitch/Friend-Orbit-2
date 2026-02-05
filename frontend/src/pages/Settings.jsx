@@ -20,6 +20,7 @@ const Settings = () => {
   const { user, updateUser } = useContext(UserContext);
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [settings, setSettings] = useState({
     display_name: user?.display_name || '',
     inner_circle_size: user?.inner_circle_size || 6,
