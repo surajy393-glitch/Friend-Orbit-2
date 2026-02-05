@@ -140,7 +140,7 @@ class Person(BaseModel):
     tags: List[str] = []
     pinned: bool = False
     archived: bool = False
-    gravity_score: float = 80.0
+    gravity_score: float = 0.0  # Start at 0% - build relationship through interactions
     last_interaction: Optional[datetime] = None
     telegram_user_id: Optional[str] = None
     connected: bool = False
