@@ -869,6 +869,95 @@ async def delete_all_user_data(user_id: str):
         }
     }
 
+# ============== EXPORT USER DATA ==============
+
+@api_router.get("/users/{user_id}/export", response_model=Dict)
+async def export_user_data(user_id: str):
+    """Export all user data as JSON for backup"""
+    # Verify user exists
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Get all people (including archived)
+    people = await db.people.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
+    
+    # Get all meteors (including archived)
+    meteors = await db.meteors.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
+    
+    # Get battery logs
+    battery_logs = await db.battery_logs.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
+    
+    # Get invites
+    invites = await db.invites.find({"inviter_id": user_id}, {"_id": 0}).to_list(1000)
+    
+    export_data = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "version": "1.0",
+        "user": user,
+        "people": people,
+        "meteors": meteors,
+        "battery_logs": battery_logs,
+        "invites": invites,
+        "stats": {
+            "total_people": len(people),
+            "active_people": len([p for p in people if not p.get('archived')]),
+            "archived_people": len([p for p in people if p.get('archived')]),
+            "total_meteors": len(meteors),
+            "total_battery_logs": len(battery_logs)
+        }
+    }
+    
+    return export_data
+
+# ============== ARCHIVED PEOPLE ==============
+
+@api_router.get("/people/archived", response_model=List[Dict])
+async def get_archived_people(user_id: str):
+    """Get all archived people for a user"""
+    people = await db.people.find(
+        {"user_id": user_id, "archived": True}, 
+        {"_id": 0}
+    ).to_list(1000)
+    
+    for person in people:
+        person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
+    
+    return people
+
+@api_router.post("/people/{person_id}/restore", response_model=Dict)
+async def restore_person(person_id: str):
+    """Restore an archived person back to active"""
+    result = await db.people.update_one(
+        {"id": person_id, "archived": True},
+        {"$set": {"archived": False, "gravity_score": 50.0}}  # Reset gravity to mid-point
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Archived person not found")
+    
+    person = await db.people.find_one({"id": person_id}, {"_id": 0})
+    person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
+    
+    return person
+
+@api_router.delete("/people/{person_id}/permanent")
+async def permanently_delete_person(person_id: str):
+    """Permanently delete a person (no recovery)"""
+    # First delete all meteors for this person
+    await db.meteors.delete_many({"person_id": person_id})
+    
+    # Delete all invites for this person
+    await db.invites.delete_many({"person_id": person_id})
+    
+    # Delete the person
+    result = await db.people.delete_one({"id": person_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Person not found")
+    
+    return {"message": "Person permanently deleted", "id": person_id}
+
 # Include the router in the main app
 app.include_router(api_router)
 
