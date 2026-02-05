@@ -190,15 +190,15 @@ const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
       
       {/* Zone labels - outside container */}
       <div className="absolute text-[10px] text-amber-500/50 font-medium uppercase tracking-widest z-40"
-        style={{ top: 'calc(50% - 70px)' }}>
+        style={{ top: 'calc(50% - 55px)' }}>
         Inner Circle
       </div>
       <div className="absolute text-[10px] text-violet-500/40 font-medium uppercase tracking-widest z-40"
-        style={{ top: 'calc(50% - 145px)' }}>
+        style={{ top: 'calc(50% - 105px)' }}>
         Goldilocks Zone
       </div>
       <div className="absolute text-[10px] text-slate-500/30 font-medium uppercase tracking-widest z-40"
-        style={{ top: 'calc(50% - 220px)' }}>
+        style={{ top: 'calc(50% - 160px)' }}>
         Outer Rim
       </div>
       
