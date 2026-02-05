@@ -266,10 +266,10 @@ const PersonProfile = () => {
             
             {/* Actions */}
             <div className="grid grid-cols-2 gap-3">
-              {person.connected ? (
+              {person.connected && person.telegram_user_id ? (
                 <Button 
                   className="btn-primary"
-                  onClick={() => window.open(`https://t.me/`, '_blank')}
+                  onClick={() => window.open(`https://t.me/${person.telegram_user_id}`, '_blank')}
                   data-testid="chat-btn"
                 >
                   <MessageCircle className="w-4 h-4 mr-2" />
