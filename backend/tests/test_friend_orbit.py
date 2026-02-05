@@ -1,6 +1,9 @@
 """
 Friend Orbit Backend API Tests
 Tests for: archived people, export data, restore, notifications, archetypes
+
+NOTE: Backend has inconsistency - GET /users/{id} uses telegram_id but 
+PATCH/POST uses user.id (UUID). Tests adapted accordingly.
 """
 import pytest
 import requests
@@ -10,11 +13,11 @@ import uuid
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
-# Global test user storage
+# Global test user storage - stores both telegram_id and user_id
 _test_users = {}
 
 def get_or_create_user(test_name: str):
-    """Get existing user or create a new one"""
+    """Get existing user or create a new one. Returns (user_id, telegram_id)"""
     if test_name in _test_users:
         return _test_users[test_name]
     
@@ -26,9 +29,9 @@ def get_or_create_user(test_name: str):
     })
     if response.status_code == 200:
         user_id = response.json()['user']['id']
-        _test_users[test_name] = user_id
-        return user_id
-    return None
+        _test_users[test_name] = (user_id, telegram_id)
+        return (user_id, telegram_id)
+    return (None, None)
 
 
 class TestHealthAndAuth:
@@ -61,7 +64,7 @@ class TestArchivedPeopleAPI:
     
     def test_get_archived_people_empty(self):
         """Test getting archived people returns empty list when none"""
-        user_id = get_or_create_user("archived_empty")
+        user_id, _ = get_or_create_user("archived_empty")
         response = requests.get(f"{BASE_URL}/api/people/archived?user_id={user_id}")
         assert response.status_code == 200
         data = response.json()
@@ -70,7 +73,7 @@ class TestArchivedPeopleAPI:
     
     def test_archive_and_get_archived_people(self):
         """Test archiving a person and retrieving them"""
-        user_id = get_or_create_user("archived_test")
+        user_id, _ = get_or_create_user("archived_test")
         
         # Create a person first (note: user_id is query param)
         create_response = requests.post(f"{BASE_URL}/api/people?user_id={user_id}", json={
@@ -95,7 +98,7 @@ class TestArchivedPeopleAPI:
     
     def test_restore_archived_person(self):
         """Test restoring an archived person"""
-        user_id = get_or_create_user("restore_test")
+        user_id, _ = get_or_create_user("restore_test")
         
         # Create person
         create_response = requests.post(f"{BASE_URL}/api/people?user_id={user_id}", json={
@@ -129,7 +132,7 @@ class TestExportDataAPI:
     
     def test_export_user_data(self):
         """Test exporting all user data"""
-        user_id = get_or_create_user("export_test")
+        user_id, _ = get_or_create_user("export_test")
         
         # Create some people for this user
         for i, archetype in enumerate(['Anchor', 'Spark']):
@@ -166,12 +169,16 @@ class TestExportDataAPI:
 
 
 class TestNotificationSettings:
-    """Tests for notification settings persistence"""
+    """Tests for notification settings persistence
+    
+    NOTE: GET /users/{id} uses telegram_id (not UUID), while PATCH uses UUID
+    """
     
     def test_default_notification_settings(self):
         """Test default notification settings are true"""
-        user_id = get_or_create_user("notif_default")
-        response = requests.get(f"{BASE_URL}/api/users/{user_id}")
+        user_id, telegram_id = get_or_create_user("notif_default")
+        # Use telegram_id for GET
+        response = requests.get(f"{BASE_URL}/api/users/{telegram_id}")
         assert response.status_code == 200, f"Get user failed: {response.json()}"
         user = response.json()
         assert user['daily_reminder'] == True
@@ -180,17 +187,17 @@ class TestNotificationSettings:
     
     def test_update_notification_settings(self):
         """Test updating notification settings"""
-        user_id = get_or_create_user("notif_update")
+        user_id, telegram_id = get_or_create_user("notif_update")
         
-        # Turn off daily reminder
+        # Turn off daily reminder (PATCH uses user_id UUID)
         response = requests.patch(f"{BASE_URL}/api/users/{user_id}", json={
             "daily_reminder": False
         })
         assert response.status_code == 200
         assert response.json()['daily_reminder'] == False
         
-        # Verify persistence
-        get_response = requests.get(f"{BASE_URL}/api/users/{user_id}")
+        # Verify persistence (GET uses telegram_id)
+        get_response = requests.get(f"{BASE_URL}/api/users/{telegram_id}")
         assert get_response.json()['daily_reminder'] == False
         
         # Turn off drift alerts
@@ -208,7 +215,7 @@ class TestArchetypes:
     @pytest.mark.parametrize("archetype", ["Anchor", "Spark", "Sage", "Comet"])
     def test_create_person_with_archetype(self, archetype):
         """Test creating person with each archetype"""
-        user_id = get_or_create_user(f"arch_{archetype}")
+        user_id, _ = get_or_create_user(f"arch_{archetype}")
         
         response = requests.post(f"{BASE_URL}/api/people?user_id={user_id}", json={
             "name": f"TEST_{archetype}Person",
@@ -227,7 +234,7 @@ class TestPermanentDelete:
     
     def test_permanent_delete_archived_person(self):
         """Test permanently deleting an archived person"""
-        user_id = get_or_create_user("perm_delete")
+        user_id, _ = get_or_create_user("perm_delete")
         
         # Create a person
         create_response = requests.post(f"{BASE_URL}/api/people?user_id={user_id}", json={
@@ -252,12 +259,16 @@ class TestPermanentDelete:
 
 
 class TestSettingsTabsAPI:
-    """Tests for settings-related endpoints"""
+    """Tests for settings-related endpoints
+    
+    NOTE: GET /users/{id} uses telegram_id (not UUID), while PATCH uses UUID
+    """
     
     def test_get_user_profile(self):
         """Test getting user profile for Account tab"""
-        user_id = get_or_create_user("settings_profile")
-        response = requests.get(f"{BASE_URL}/api/users/{user_id}")
+        user_id, telegram_id = get_or_create_user("settings_profile")
+        # GET uses telegram_id
+        response = requests.get(f"{BASE_URL}/api/users/{telegram_id}")
         assert response.status_code == 200, f"Get user failed: {response.json()}"
         user = response.json()
         assert 'display_name' in user
@@ -266,22 +277,23 @@ class TestSettingsTabsAPI:
     
     def test_update_display_name(self):
         """Test updating display name"""
-        user_id = get_or_create_user("settings_display")
+        user_id, telegram_id = get_or_create_user("settings_display")
         
+        # PATCH uses user_id UUID
         response = requests.patch(f"{BASE_URL}/api/users/{user_id}", json={
             "display_name": "TEST_NewName"
         })
         assert response.status_code == 200
         assert response.json()['display_name'] == "TEST_NewName"
         
-        # Verify persistence
-        get_response = requests.get(f"{BASE_URL}/api/users/{user_id}")
+        # Verify persistence (GET uses telegram_id)
+        get_response = requests.get(f"{BASE_URL}/api/users/{telegram_id}")
         assert get_response.json()['display_name'] == "TEST_NewName"
         print("✓ Display name updated")
     
     def test_update_orbit_settings(self):
         """Test updating orbit settings"""
-        user_id = get_or_create_user("settings_orbit")
+        user_id, _ = get_or_create_user("settings_orbit")
         
         response = requests.patch(f"{BASE_URL}/api/users/{user_id}", json={
             "inner_circle_size": 8,
