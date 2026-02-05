@@ -277,7 +277,10 @@ const Settings = () => {
                   </div>
                   <Switch
                     checked={settings.daily_reminder}
-                    onCheckedChange={(v) => setSettings({ ...settings, daily_reminder: v })}
+                    onCheckedChange={(v) => {
+                      setSettings({ ...settings, daily_reminder: v });
+                      handleSave('daily_reminder', v);
+                    }}
                   />
                 </div>
                 
@@ -288,7 +291,10 @@ const Settings = () => {
                   </div>
                   <Switch
                     checked={settings.drift_alerts}
-                    onCheckedChange={(v) => setSettings({ ...settings, drift_alerts: v })}
+                    onCheckedChange={(v) => {
+                      setSettings({ ...settings, drift_alerts: v });
+                      handleSave('drift_alerts', v);
+                    }}
                   />
                 </div>
               </div>
