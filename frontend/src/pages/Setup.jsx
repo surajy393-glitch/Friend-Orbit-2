@@ -181,7 +181,7 @@ const Setup = () => {
               
               <div>
                 <Label className="text-slate-300 mb-3 block">Drift Strictness</Label>
-                <p className="text-sm text-slate-500 mb-4">How fast should people drift when you don't interact?</p>
+                <p className="text-sm text-slate-500 mb-4">How fast should people drift when you don&apos;t interact?</p>
                 <RadioGroup
                   value={formData.drift_strictness}
                   onValueChange={(v) => setFormData({ ...formData, drift_strictness: v })}

@@ -437,7 +437,7 @@ const PersonProfile = () => {
           </SheetHeader>
           <div className="py-4">
             <p className="text-slate-400 text-sm mb-4">
-              Share this link with {person.name}. When they accept, you'll be connected!
+              Share this link with {person.name}. When they accept, you&apos;ll be connected!
             </p>
             {inviteLink && (
               <>
