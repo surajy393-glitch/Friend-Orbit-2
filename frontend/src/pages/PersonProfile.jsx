@@ -28,6 +28,8 @@ const PersonProfile = () => {
   const [newMeteor, setNewMeteor] = useState({ content: '', tag: '' });
   const [inviteLink, setInviteLink] = useState(null);
   const [showInvite, setShowInvite] = useState(false);
+  const [interactionAnimation, setInteractionAnimation] = useState(false);
+  const [scoreChange, setScoreChange] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
