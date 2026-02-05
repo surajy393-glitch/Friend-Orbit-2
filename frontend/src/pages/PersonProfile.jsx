@@ -280,7 +280,7 @@ const PersonProfile = () => {
                    person.orbit_zone === 'goldilocks' ? 'Goldilocks Zone' : 'Outer Rim'}
                 </span>
                 <span className="text-xs text-slate-500">
-                  Distance: {person.distance_from_sun || 280}px
+                  Distance: {Math.round(180 - ((Math.max(0, person.gravity_score) / 100) * 130))}px
                 </span>
               </div>
               <div className="flex justify-between mt-1">
