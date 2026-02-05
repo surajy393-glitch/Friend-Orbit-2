@@ -57,6 +57,9 @@ class UserUpdate(BaseModel):
     timezone: Optional[str] = None
     inner_circle_size: Optional[int] = None
     drift_strictness: Optional[str] = None
+    daily_reminder: Optional[bool] = None
+    drift_alerts: Optional[bool] = None
+    digest_time: Optional[str] = None
 
 class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -71,6 +74,9 @@ class User(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_battery: Optional[int] = None
     last_battery_at: Optional[datetime] = None
+    daily_reminder: bool = True
+    drift_alerts: bool = True
+    digest_time: str = "10:00"
 
 class PersonCreate(BaseModel):
     name: str
