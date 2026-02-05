@@ -407,7 +407,7 @@ async def create_person(person_data: PersonCreate, user_id: str):
     
     New people start at:
     - 0% gravity score
-    - 280px distance from sun (outer rim)
+    - 180px distance from sun (outer rim)
     """
     # Check for existing partner
     if person_data.relationship_type == "partner":
@@ -427,7 +427,7 @@ async def create_person(person_data: PersonCreate, user_id: str):
     
     # Ensure starting values
     doc['gravity_score'] = 0.0
-    doc['distance_from_sun'] = 280  # Start at outer rim
+    doc['distance_from_sun'] = 180  # Start at outer rim
     
     await db.people.insert_one(doc.copy())
     doc.pop('_id', None)
