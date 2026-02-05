@@ -10,7 +10,7 @@ import UniverseMap from '../components/UniverseMap';
 import BottomDock from '../components/BottomDock';
 import BatteryPrompt from '../components/BatteryWidget';
 import AddPlanetModal from '../components/AddPlanetModal';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../components/ui/sheet';
 
 const Universe = () => {
   const { user } = useContext(UserContext);
@@ -141,16 +141,88 @@ const Universe = () => {
           
           {/* Filter Dropdown */}
           <Sheet>
-            <Button
-              variant="ghost"
-              size="icon"
-              data-testid="filter-btn"
-              className={`h-10 w-10 rounded-full bg-slate-900/60 backdrop-blur-md border text-white hover:bg-slate-800 ${
-                hasActiveFilters ? 'border-violet-500/50' : 'border-white/10'
-              }`}
-            >
-              <Filter className="w-5 h-5" />
-            </Button>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                data-testid="filter-btn"
+                className={`h-10 w-10 rounded-full bg-slate-900/60 backdrop-blur-md border text-white hover:bg-slate-800 ${
+                  hasActiveFilters ? 'border-violet-500/50' : 'border-white/10'
+                }`}
+              >
+                <Filter className="w-5 h-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="drawer-content">
+              <SheetHeader>
+                <SheetTitle className="font-heading text-white">Filter Your Universe</SheetTitle>
+              </SheetHeader>
+              <div className="py-4 space-y-6">
+                {/* Filter by Type */}
+                <div>
+                  <p className="text-sm text-slate-400 mb-3">By Relationship Type</p>
+                  <div className="flex flex-wrap gap-2">
+                    {['all', 'partner', 'family', 'friend'].map(type => (
+                      <Button
+                        key={type}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFilterType(type)}
+                        className={`capitalize ${
+                          filterType === type
+                            ? 'bg-violet-500/20 border-violet-500/50 text-violet-400'
+                            : 'bg-slate-900/40 border-white/10 text-slate-300'
+                        }`}
+                      >
+                        {type === 'all' ? 'All Types' : type}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* Filter by Archetype */}
+                <div>
+                  <p className="text-sm text-slate-400 mb-3">By Archetype</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { value: 'all', label: 'All', color: 'slate' },
+                      { value: 'Anchor', label: 'Anchor', color: 'emerald' },
+                      { value: 'Spark', label: 'Spark', color: 'pink' },
+                      { value: 'Sage', label: 'Sage', color: 'violet' },
+                      { value: 'Comet', label: 'Comet', color: 'cyan' }
+                    ].map(arch => (
+                      <Button
+                        key={arch.value}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFilterArchetype(arch.value)}
+                        className={`${
+                          filterArchetype === arch.value
+                            ? `bg-${arch.color}-500/20 border-${arch.color}-500/50 text-${arch.color}-400`
+                            : 'bg-slate-900/40 border-white/10 text-slate-300'
+                        }`}
+                      >
+                        {arch.value !== 'all' && (
+                          <span className={`w-2 h-2 rounded-full bg-${arch.color}-400 mr-2`} />
+                        )}
+                        {arch.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* Clear Filters */}
+                {hasActiveFilters && (
+                  <Button
+                    variant="outline"
+                    onClick={() => { setFilterType('all'); setFilterArchetype('all'); setSearchQuery(''); }}
+                    className="w-full btn-secondary"
+                  >
+                    Clear All Filters
+                  </Button>
+                )}
+              </div>
+            </SheetContent>
           </Sheet>
           
           <div className="flex-1" />
