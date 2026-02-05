@@ -7,7 +7,7 @@ import { Textarea } from '../components/ui/textarea';
 import { toast } from 'sonner';
 import { 
   ArrowLeft, MessageCircle, Plus, Check, Star, Archive, 
-  Edit2, Trash2, Link2, Copy, ExternalLink, Zap
+  Edit2, Trash2, Link2, Copy, ExternalLink, Zap, Lock, Clock
 } from 'lucide-react';
 import axios from 'axios';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../components/ui/sheet';
@@ -16,6 +16,15 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger 
 } from '../components/ui/alert-dialog';
 import { Badge } from '../components/ui/badge';
+
+// Get user's timezone
+const getUserTimezone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return 'UTC';
+  }
+};
 
 const PersonProfile = () => {
   const { id } = useParams();
@@ -30,16 +39,24 @@ const PersonProfile = () => {
   const [showInvite, setShowInvite] = useState(false);
   const [interactionAnimation, setInteractionAnimation] = useState(false);
   const [scoreChange, setScoreChange] = useState(null);
+  const [timeUntilReset, setTimeUntilReset] = useState(null);
+
+  const userTimezone = getUserTimezone();
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [personRes, meteorsRes] = await Promise.all([
-          axios.get(`${API}/people/${id}`),
+          axios.get(`${API}/people/${id}?user_timezone=${encodeURIComponent(userTimezone)}`),
           axios.get(`${API}/meteors?user_id=${user.id}&person_id=${id}`)
         ]);
         setPerson(personRes.data);
         setMeteors(meteorsRes.data);
+        
+        // Set countdown timer if interaction is locked
+        if (!personRes.data.can_interact_today && personRes.data.time_until_reset) {
+          setTimeUntilReset(personRes.data.time_until_reset);
+        }
       } catch (error) {
         console.error('Failed to fetch data:', error);
         toast.error('Failed to load person');
@@ -50,11 +67,42 @@ const PersonProfile = () => {
     };
     
     if (user?.id) fetchData();
-  }, [id, user?.id, navigate]);
+  }, [id, user?.id, navigate, userTimezone]);
+
+  // Update countdown timer every minute
+  useEffect(() => {
+    if (!person?.can_interact_today && person?.next_interaction_at) {
+      const updateTimer = () => {
+        const now = new Date();
+        const resetTime = new Date(person.next_interaction_at);
+        const diff = resetTime - now;
+        
+        if (diff <= 0) {
+          // Time to reset - refresh the data
+          setPerson(prev => ({ ...prev, can_interact_today: true }));
+          setTimeUntilReset(null);
+          return;
+        }
+        
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        setTimeUntilReset(`${hours}h ${minutes}m`);
+      };
+      
+      updateTimer();
+      const interval = setInterval(updateTimer, 60000); // Update every minute
+      return () => clearInterval(interval);
+    }
+  }, [person?.can_interact_today, person?.next_interaction_at]);
 
   const handleLogInteraction = async () => {
+    if (!person?.can_interact_today) {
+      toast.error(`Already logged today. Resets in ${timeUntilReset}`);
+      return;
+    }
+    
     try {
-      const res = await axios.post(`${API}/people/${id}/interaction`);
+      const res = await axios.post(`${API}/people/${id}/interaction?user_timezone=${encodeURIComponent(userTimezone)}`);
       
       // Trigger animation
       setInteractionAnimation(true);
@@ -62,15 +110,30 @@ const PersonProfile = () => {
       
       // Update person after a brief delay to show animation
       setTimeout(() => {
-        setPerson(res.data);
+        setPerson({ ...res.data, can_interact_today: false });
         setInteractionAnimation(false);
         setScoreChange(null);
+        
+        // Set the timer
+        const now = new Date();
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(0, 0, 0, 0);
+        const diff = tomorrow - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        setTimeUntilReset(`${hours}h ${minutes}m`);
       }, 1500);
       
       const distanceChange = res.data.distance_change ? ` (${res.data.distance_change}px closer)` : '';
-      toast.success(`+${res.data.score_change || 2}% Gravity!${distanceChange} ${res.data.name} is moving closer!`);
+      toast.success(`+${res.data.score_change || 2}% Gravity!${distanceChange} Come back tomorrow!`);
     } catch (error) {
-      toast.error('Failed to log interaction');
+      if (error.response?.status === 429) {
+        toast.error(error.response.data.detail || 'Already logged today');
+        setPerson(prev => ({ ...prev, can_interact_today: false }));
+      } else {
+        toast.error('Failed to log interaction');
+      }
     }
   };
 
