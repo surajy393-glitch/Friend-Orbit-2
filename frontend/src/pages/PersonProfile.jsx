@@ -252,16 +252,26 @@ const PersonProfile = () => {
             </div>
             
             {/* Gravity meter */}
-            <div className="mb-6">
+            <div className={`mb-6 ${interactionAnimation ? 'animate-pulse' : ''}`}>
               <div className="flex justify-between items-center mb-2">
                 <span className="text-sm text-slate-400">Gravity</span>
-                <span className="text-sm font-medium text-white">{Math.round(person.gravity_score)}%</span>
+                <div className="flex items-center gap-2">
+                  {scoreChange && (
+                    <span className="text-sm font-bold text-emerald-400 animate-bounce">
+                      +{scoreChange}%
+                    </span>
+                  )}
+                  <span className="text-sm font-medium text-white">{Math.round(person.gravity_score)}%</span>
+                </div>
               </div>
-              <div className="gravity-meter">
+              <div className="gravity-meter relative overflow-hidden">
                 <div 
-                  className={`gravity-meter-fill ${getGravityColor(person.gravity_score)}`}
+                  className={`gravity-meter-fill ${getGravityColor(person.gravity_score)} transition-all duration-1000 ease-out`}
                   style={{ width: `${person.gravity_score}%` }}
                 />
+                {interactionAnimation && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+                )}
               </div>
               <div className="flex justify-between mt-1">
                 <span className="text-xs text-slate-500 capitalize">
