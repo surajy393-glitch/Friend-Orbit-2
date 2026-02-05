@@ -103,7 +103,7 @@ function App() {
           <Toaster position="top-center" richColors />
           {/* Version indicator for cache debugging */}
           <div className="fixed bottom-2 right-2 text-[10px] text-slate-600 z-50">
-            v3.1-Flat
+            v3.2-Daily
           </div>
         </div>
       </UserContext.Provider>
