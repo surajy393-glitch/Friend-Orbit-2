@@ -500,13 +500,47 @@ async def get_archived_people(user_id: str):
     return people
 
 @api_router.get("/people/{person_id}", response_model=Dict)
-async def get_person(person_id: str):
+async def get_person(person_id: str, user_timezone: str = "UTC"):
     """Get a specific person"""
     person = await db.people.find_one({"id": person_id}, {"_id": 0})
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
     
     person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
+    
+    # Check if interaction is available today
+    try:
+        from zoneinfo import ZoneInfo
+        user_tz = ZoneInfo(user_timezone)
+    except:
+        user_tz = timezone.utc
+    
+    now_in_user_tz = datetime.now(timezone.utc).astimezone(user_tz)
+    
+    last_interaction = person.get('last_interaction')
+    person['can_interact_today'] = True
+    person['next_interaction_at'] = None
+    person['time_until_reset'] = None
+    
+    if last_interaction:
+        if isinstance(last_interaction, str):
+            last_dt = datetime.fromisoformat(last_interaction.replace('Z', '+00:00'))
+        else:
+            last_dt = last_interaction
+        
+        last_in_user_tz = last_dt.astimezone(user_tz)
+        
+        if last_in_user_tz.date() == now_in_user_tz.date():
+            person['can_interact_today'] = False
+            # Calculate time until midnight
+            tomorrow = now_in_user_tz.date() + timedelta(days=1)
+            midnight = datetime.combine(tomorrow, datetime.min.time()).replace(tzinfo=user_tz)
+            time_until = midnight - now_in_user_tz
+            hours = int(time_until.total_seconds() // 3600)
+            minutes = int((time_until.total_seconds() % 3600) // 60)
+            person['next_interaction_at'] = midnight.isoformat()
+            person['time_until_reset'] = f"{hours}h {minutes}m"
+    
     return person
 
 @api_router.patch("/people/{person_id}", response_model=Dict)
