@@ -43,6 +43,29 @@ const Settings = () => {
     }
   };
 
+  const handleDeleteAllData = async () => {
+    setDeleting(true);
+    try {
+      await axios.delete(`${API}/users/${user.id}/data`);
+      // Reset user state to fresh start
+      updateUser({ 
+        onboarded: false, 
+        last_battery: null, 
+        last_battery_at: null,
+        inner_circle_size: 6,
+        drift_strictness: 'normal'
+      });
+      toast.success('All data deleted. Starting fresh!');
+      // Navigate to setup page for fresh start
+      navigate('/setup');
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast.error('Failed to delete data');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen relative" data-testid="settings-page">
       {/* Stars background */}
