@@ -283,15 +283,32 @@ def get_orbit_zone(gravity_score: float) -> str:
         return "outer"
 
 async def run_gravity_decay():
-    """Cron job to update gravity scores for all people"""
+    """Cron job to update gravity scores for all people
+    
+    Rules:
+    - Each day without interaction: -4% gravity
+    - Updates distance from sun based on new gravity
+    - Negative gravity planets will be hidden from UI
+    """
     logger.info("Running gravity decay job...")
+    MAX_DISTANCE = 280
+    MIN_DISTANCE = 60
+    
     try:
         async for person in db.people.find({"archived": False}):
             new_score = calculate_gravity_decay(person)
-            if new_score != person.get('gravity_score'):
+            
+            # Calculate new distance from sun
+            clamped_score = max(0, new_score)  # Use 0 for distance calc if negative
+            new_distance = MAX_DISTANCE - ((clamped_score / 100) * (MAX_DISTANCE - MIN_DISTANCE))
+            
+            if new_score != person.get('gravity_score') or new_distance != person.get('distance_from_sun'):
                 await db.people.update_one(
                     {"id": person['id']},
-                    {"$set": {"gravity_score": new_score}}
+                    {"$set": {
+                        "gravity_score": new_score,
+                        "distance_from_sun": round(new_distance)
+                    }}
                 )
         logger.info("Gravity decay job completed")
     except Exception as e:
