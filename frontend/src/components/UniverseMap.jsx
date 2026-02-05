@@ -3,14 +3,14 @@ import { useMemo, useState } from 'react';
 const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
   const [animatingPlanet, setAnimatingPlanet] = useState(null);
   
-  // Max distance from sun (100% = farthest, 0% = closest)
-  const MAX_DISTANCE = 280;
-  const MIN_DISTANCE = 60;
+  // Max distance from sun - scaled to fit mobile screens
+  // 0% gravity = MAX_DISTANCE (farthest)
+  // 100% gravity = MIN_DISTANCE (closest to sun)
+  const MAX_DISTANCE = 180; // Reduced from 280 to fit mobile
+  const MIN_DISTANCE = 50;  // Reduced from 60
   const SUN_RADIUS = 28;
 
   // Calculate distance based on gravity score
-  // 0% gravity = MAX_DISTANCE (farthest)
-  // 100% gravity = MIN_DISTANCE (closest to sun)
   const getDistanceFromGravity = (gravityScore) => {
     const clampedScore = Math.max(0, Math.min(100, gravityScore));
     // Inverse relationship: higher gravity = closer to sun
@@ -21,9 +21,9 @@ const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
   // Get orbit duration - slower for outer orbits, faster for inner
   const getOrbitDuration = (distance) => {
     // Outer planets (farther) orbit slower, inner (closer) orbit faster
-    // Range: 60s for closest to 120s for farthest
+    // Range: 60s for closest to 100s for farthest - SLOWER overall
     const normalizedDistance = (distance - MIN_DISTANCE) / (MAX_DISTANCE - MIN_DISTANCE);
-    return 80 + (normalizedDistance * 60); // 80-140 seconds
+    return 60 + (normalizedDistance * 40); // 60-100 seconds (slower animation)
   };
 
   // Calculate positions for people based on their gravity scores
@@ -44,10 +44,10 @@ const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
       positions.push({
         ...person,
         distance: distance,
-        size: 44, // Uniform size for better tapping
+        size: 40, // Slightly smaller for less congestion
         orbitDuration: getOrbitDuration(distance),
         angleOffset: angleOffset,
-        displayDistance: MAX_DISTANCE - distance, // For display: 0 = farthest, 220 = closest
+        displayDistance: MAX_DISTANCE - distance, // For display: 0 = farthest, 130 = closest
       });
     });
     
