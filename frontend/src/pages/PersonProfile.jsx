@@ -58,7 +58,7 @@ const PersonProfile = () => {
       
       // Trigger animation
       setInteractionAnimation(true);
-      setScoreChange(res.data.score_change || 25);
+      setScoreChange(res.data.score_change || 2);
       
       // Update person after a brief delay to show animation
       setTimeout(() => {
@@ -67,7 +67,8 @@ const PersonProfile = () => {
         setScoreChange(null);
       }, 1500);
       
-      toast.success(`+${res.data.score_change || 25}% Gravity! ${res.data.name} moved closer to you.`);
+      const distanceChange = res.data.distance_change ? ` (${res.data.distance_change}px closer)` : '';
+      toast.success(`+${res.data.score_change || 2}% Gravity!${distanceChange} ${res.data.name} is moving closer!`);
     } catch (error) {
       toast.error('Failed to log interaction');
     }
