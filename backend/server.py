@@ -403,7 +403,12 @@ async def complete_onboarding(user_id: str):
 
 @api_router.post("/people", response_model=Dict)
 async def create_person(person_data: PersonCreate, user_id: str):
-    """Add a new person (planet) to user's orbit"""
+    """Add a new person (planet) to user's orbit
+    
+    New people start at:
+    - 0% gravity score
+    - 280px distance from sun (outer rim)
+    """
     # Check for existing partner
     if person_data.relationship_type == "partner":
         existing_partner = await db.people.find_one({
@@ -420,6 +425,10 @@ async def create_person(person_data: PersonCreate, user_id: str):
     if doc.get('last_interaction'):
         doc['last_interaction'] = doc['last_interaction'].isoformat()
     
+    # Ensure starting values
+    doc['gravity_score'] = 0.0
+    doc['distance_from_sun'] = 280  # Start at outer rim
+    
     await db.people.insert_one(doc.copy())
     doc.pop('_id', None)
     return doc
@@ -433,9 +442,18 @@ async def get_people(user_id: str, include_archived: bool = False):
     
     people = await db.people.find(query, {"_id": 0}).to_list(1000)
     
-    # Calculate current orbit zones
+    MAX_DISTANCE = 280
+    MIN_DISTANCE = 60
+    
+    # Calculate current orbit zones and distances
     for person in people:
-        person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
+        gravity = person.get('gravity_score', 0)
+        person['orbit_zone'] = get_orbit_zone(gravity)
+        
+        # Calculate distance if not present
+        if 'distance_from_sun' not in person:
+            clamped_score = max(0, gravity)
+            person['distance_from_sun'] = round(MAX_DISTANCE - ((clamped_score / 100) * (MAX_DISTANCE - MIN_DISTANCE)))
     
     return people
 
