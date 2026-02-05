@@ -162,9 +162,14 @@ const Settings = () => {
               <h2 className="font-heading font-bold text-lg text-white mb-4">Data</h2>
               
               <div className="space-y-3">
-                <Button variant="ghost" className="w-full justify-start text-slate-300 hover:text-white hover:bg-white/5">
+                <Button 
+                  variant="ghost" 
+                  onClick={handleExportData}
+                  className="w-full justify-start text-slate-300 hover:text-white hover:bg-white/5"
+                  data-testid="export-data-btn"
+                >
                   <Download className="w-4 h-4 mr-3" />
-                  Export Data (Coming Soon)
+                  Export Data
                 </Button>
                 
                 <AlertDialog>
