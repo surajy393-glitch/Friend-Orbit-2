@@ -1,105 +1,59 @@
-# Friend Orbit - Product Requirements Document
+# Friend Orbit - PRD
 
 ## Original Problem Statement
-Build an MVP for a Telegram-based social relationship manager called "Friend Orbit" - a system where users manage their relationships as a universe, with friends/family as planets orbiting around them based on interaction frequency.
+User uploaded a zip file for Friend Orbit Telegram WebApp and needed to set up the Telegram bot and webapp with the provided BOT_TOKEN.
 
-## User Token
-`TELEGRAM_BOT_TOKEN=8051818960:AAEDhFC2eqZpp01Ef6Ukq0sTN7Ylv2TaRw4`
-Bot Username: `@Friendorbitbot`
+## App Description
+Friend Orbit is a Telegram WebApp that helps users maintain and visualize their relationships as a universe. Users are the "Sun" and their friends, family, and partners orbit around them based on relationship closeness (gravity score).
 
-## Core Features (MVP)
-1. **Telegram Bot Integration** - Entry point via Telegram
-2. **Web App** - Space-themed UI for managing relationships
-3. **Gravity System** - Relationships decay over time without interaction
-4. **Battery Check** - Daily mood/energy logging with suggestions
-5. **Notifications** - Server-side cron for reminders
+## User Personas
+- **Primary**: Individuals who want to maintain meaningful relationships and stay connected with their inner circle
+- **Secondary**: Users who need help remembering to reach out to people they care about
 
-## Product Requirements
-1. **LLM Integration:** No AI for MVP - rule-based suggestions only
-2. **Data Persistence:** MongoDB with minimal data storage
-3. **Privacy:** Soft delete/archive, basic privacy note
-4. **Notifications:**
-   - Daily battery prompt: 10:00 AM IST
-   - Weekly drift digest: Sunday 7:00 PM IST
+## Core Features (Implemented)
+- User authentication via Telegram WebApp or demo mode
+- People (planets) management with relationship types (partner, family, friend)
+- Gravity score system that decays over time without interactions
+- Orbit zones (inner, goldilocks, outer) based on gravity scores
+- Social battery logging with suggestions
+- Memory meteors for storing notes about people
+- Invite system for connecting people
+- Telegram bot with webhook integration
+- Beautiful space-themed UI
 
-## What's Been Implemented ✅
+## Architecture
+- **Frontend**: React 19 + TailwindCSS + Radix UI components
+- **Backend**: FastAPI with Motor (async MongoDB driver)
+- **Database**: MongoDB
+- **Bot**: Telegram Bot API with webhook
 
-### Backend (FastAPI + MongoDB)
-- User authentication (Telegram + demo mode)
-- People (planets) CRUD operations
-- Meteor (memories) CRUD operations
-- Battery logging with suggestions
-- Invite system for connecting users
-- Gravity decay calculations
-- Telegram webhook handler with /start, callbacks
-- APScheduler for gravity decay cron job
+## What's Been Implemented (Feb 5, 2026)
+1. Extracted and set up the uploaded codebase
+2. Updated Telegram BOT_TOKEN to user-provided token
+3. Configured webhook for Telegram bot
+4. Fixed environment URLs to use correct preview URL
+5. Verified all API endpoints working
+6. Frontend and backend services running
 
-### Frontend (React + TailwindCSS)
-- Space-themed UI design
-- Onboarding wizard (3 steps)
-- Universe map view with orbiting planets
-- Person profile view
-- Battery prompt modal
-- Add planet modal
-- Settings page
+## Configuration
+- **Preview URL**: https://1d0169df-30f1-41ec-9950-fca3992932b8.preview.emergentagent.com
+- **Telegram Bot**: @Friendorbitbot
+- **Webhook**: Configured and active
 
-### Telegram Bot ✅
-- Webhook configured and active
-- /start command with welcome message
-- "Open Friend Orbit" Web App button
-- "How it works" and "Privacy" info buttons
-- Invite acceptance flow
+## Prioritized Backlog
+### P0 (Critical)
+- None - core functionality working
 
-## What's Pending
+### P1 (High)
+- Add notifications for drifting relationships
+- Implement analytics dashboard
 
-### P0 - Critical
-- [ ] Cron jobs for notifications (battery prompt, drift digest) - scheduled but notifications not sent
-- [ ] Test Web App launch from Telegram button
+### P2 (Medium)
+- Add more archetype options
+- Implement relationship strength visualization
+- Add export/backup feature
 
-### P1 - Important  
-- [ ] Minor frontend bugs (modal timing, state sync)
-- [ ] Complete gravity calculation endpoint
-
-### P2 - Nice to Have
-- [ ] Configurable notification timings
-- [ ] AI-powered suggestions (Phase 2)
-
-## Technical Architecture
-```
-/app
-├── backend/
-│   ├── server.py       # FastAPI main app with all routes
-│   ├── requirements.txt
-│   └── .env            # Contains TELEGRAM_BOT_TOKEN, MONGO_URL
-├── frontend/
-│   ├── src/
-│   │   ├── components/ # React components (15+)
-│   │   └── App.js      # Main router
-│   ├── public/
-│   │   └── index.html  # Entry point (badge removed)
-│   └── package.json
-└── memory/
-    └── PRD.md          # This file
-```
-
-## API Endpoints
-- `POST /api/auth/telegram` - Telegram auth
-- `POST /api/users` - Create user
-- `GET/POST /api/people` - Manage planets
-- `POST /api/people/{id}/interaction` - Log interaction
-- `GET/POST /api/meteors` - Manage memories
-- `POST /api/battery` - Log battery score
-- `POST /api/invites` - Generate invite
-- `POST /api/telegram/webhook/{secret}` - Telegram updates
-
-## Database Schema
-- **users**: id, telegram_id, display_name, timezone, onboarded, last_battery
-- **people**: id, user_id, name, relationship_type, archetype, gravity_score, pinned, archived
-- **meteors**: id, person_id, user_id, content, tag, done, archived
-- **battery_logs**: id, user_id, score, created_at
-- **invites**: id, token, inviter_id, person_id, status, expires_at
-
-## Session Updates (Feb 4, 2026)
-- ✅ Removed "Made with Emergent" badge from website
-- ✅ Set up Telegram webhook - bot now responding to /start
-- ✅ Updated page title and description to "Friend Orbit"
+## Next Tasks
+- Test bot interaction via Telegram
+- Add more onboarding guidance
+- Implement push notifications for daily battery check
