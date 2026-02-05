@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="17" time="1.643" timestamp="2026-02-05T04:33:12.684020+00:00" hostname="agent-env-f01e3f3c-9c5e-458c-abfd-57ba6d52b9f8"><testcase classname="backend.tests.test_friend_orbit.TestHealthAndAuth" name="test_health_endpoint" time="0.071" /><testcase classname="backend.tests.test_friend_orbit.TestHealthAndAuth" name="test_telegram_auth_creates_user" time="0.049" /><testcase classname="backend.tests.test_friend_orbit.TestArchivedPeopleAPI" name="test_get_archived_people_empty" time="0.080" /><testcase classname="backend.tests.test_friend_orbit.TestArchivedPeopleAPI" name="test_archive_and_get_archived_people" time="0.074"><failure message="assert 422 == 200&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_friend_orbit.py:70: in test_archive_and_get_archived_people
+    assert create_response.status_code == 200
+E   assert 422 == 200
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestArchivedPeopleAPI" name="test_restore_archived_person" time="0.071"><failure message="KeyError: 'id'">backend/tests/test_friend_orbit.py:94: in test_restore_archived_person
+    person_id = create_response.json()['id']
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'id'</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestExportDataAPI" name="test_export_user_data" time="0.186"><failure message="assert 0 == 3">backend/tests/test_friend_orbit.py:157: in test_export_user_data
+    assert data['stats']['total_people'] == 3
+E   assert 0 == 3</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestExportDataAPI" name="test_export_nonexistent_user" time="0.174" /><testcase classname="backend.tests.test_friend_orbit.TestNotificationSettings" name="test_default_notification_settings" time="0.069"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code">backend/tests/test_friend_orbit.py:184: in test_default_notification_settings
+    assert response.status_code == 200
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestNotificationSettings" name="test_update_notification_settings" time="0.098"><failure message="KeyError: 'daily_reminder'">backend/tests/test_friend_orbit.py:201: in test_update_notification_settings
+    assert get_response.json()['daily_reminder'] == False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'daily_reminder'</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestArchetypes" name="test_create_person_with_archetype[Anchor]" time="0.065"><failure message="assert 422 == 200&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_friend_orbit.py:236: in test_create_person_with_archetype
+    assert response.status_code == 200
+E   assert 422 == 200
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestArchetypes" name="test_create_person_with_archetype[Spark]" time="0.067"><failure message="assert 422 == 200&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_friend_orbit.py:236: in test_create_person_with_archetype
+    assert response.status_code == 200
+E   assert 422 == 200
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestArchetypes" name="test_create_person_with_archetype[Sage]" time="0.063"><failure message="assert 422 == 200&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_friend_orbit.py:236: in test_create_person_with_archetype
+    assert response.status_code == 200
+E   assert 422 == 200
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestArchetypes" name="test_create_person_with_archetype[Comet]" time="0.068"><failure message="assert 422 == 200&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_friend_orbit.py:236: in test_create_person_with_archetype
+    assert response.status_code == 200
+E   assert 422 == 200
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestPermanentDelete" name="test_permanent_delete_archived_person" time="0.063"><failure message="KeyError: 'id'">backend/tests/test_friend_orbit.py:266: in test_permanent_delete_archived_person
+    person_id = create_response.json()['id']
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'id'</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestSettingsTabsAPI" name="test_get_user_profile" time="0.069"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code">backend/tests/test_friend_orbit.py:302: in test_get_user_profile
+    assert response.status_code == 200
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestSettingsTabsAPI" name="test_update_display_name" time="0.102"><failure message="KeyError: 'display_name'">backend/tests/test_friend_orbit.py:318: in test_update_display_name
+    assert get_response.json()['display_name'] == "TEST_NewName"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'display_name'</failure></testcase><testcase classname="backend.tests.test_friend_orbit.TestSettingsTabsAPI" name="test_update_orbit_settings" time="0.071" /></testsuite></testsuites>
