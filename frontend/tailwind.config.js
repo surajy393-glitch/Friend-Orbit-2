@@ -5,6 +5,16 @@ module.exports = {
     './src/**/*.{js,jsx,ts,tsx}',
     './public/index.html',
   ],
+  safelist: [
+    // Archetype colors for dynamic classes
+    'bg-emerald-500/20', 'border-emerald-500/50', 'text-emerald-400', 'bg-emerald-400',
+    'bg-pink-500/20', 'border-pink-500/50', 'text-pink-400', 'bg-pink-400',
+    'bg-violet-500/20', 'border-violet-500/50', 'text-violet-400', 'bg-violet-400',
+    'bg-cyan-500/20', 'border-cyan-500/50', 'text-cyan-400', 'bg-cyan-400',
+    'bg-slate-500/20', 'border-slate-500/50', 'text-slate-400', 'bg-slate-400',
+    'bg-amber-500/20', 'border-amber-500/50', 'text-amber-400', 'bg-amber-400',
+    'bg-rose-500/20', 'border-rose-500/50', 'text-rose-400', 'bg-rose-400',
+  ],
   theme: {
     extend: {
       fontFamily: {
