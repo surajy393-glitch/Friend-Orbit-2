@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { useEffect, useState, createContext } from "react";
 import axios from "axios";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 // Pages
 import Universe from "./pages/Universe";
@@ -86,21 +87,23 @@ function App() {
   }
 
   return (
-    <UserContext.Provider value={{ user, setUser, updateUser }}>
-      <div className="App min-h-screen bg-background">
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={user?.onboarded ? <Universe /> : <Setup />} />
-            <Route path="/setup" element={<Setup />} />
-            <Route path="/universe" element={<Universe />} />
-            <Route path="/person/:id" element={<PersonProfile />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/archived" element={<Archived />} />
-          </Routes>
-        </BrowserRouter>
-        <Toaster position="top-center" richColors />
-      </div>
-    </UserContext.Provider>
+    <ErrorBoundary>
+      <UserContext.Provider value={{ user, setUser, updateUser }}>
+        <div className="App min-h-screen bg-background">
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={user?.onboarded ? <Universe /> : <Setup />} />
+              <Route path="/setup" element={<Setup />} />
+              <Route path="/universe" element={<Universe />} />
+              <Route path="/person/:id" element={<PersonProfile />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/archived" element={<Archived />} />
+            </Routes>
+          </BrowserRouter>
+          <Toaster position="top-center" richColors />
+        </div>
+      </UserContext.Provider>
+    </ErrorBoundary>
   );
 }
 
