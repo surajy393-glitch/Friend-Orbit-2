@@ -415,6 +415,19 @@ async def get_people(user_id: str, include_archived: bool = False):
     
     return people
 
+@api_router.get("/people/archived", response_model=List[Dict])
+async def get_archived_people(user_id: str):
+    """Get all archived people for a user"""
+    people = await db.people.find(
+        {"user_id": user_id, "archived": True}, 
+        {"_id": 0}
+    ).to_list(1000)
+    
+    for person in people:
+        person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
+    
+    return people
+
 @api_router.get("/people/{person_id}", response_model=Dict)
 async def get_person(person_id: str):
     """Get a specific person"""
