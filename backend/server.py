@@ -455,13 +455,14 @@ async def update_person(person_id: str, update_data: PersonUpdate):
 
 @api_router.post("/people/{person_id}/interaction", response_model=Dict)
 async def log_interaction(person_id: str):
-    """Log an interaction - increases gravity score"""
+    """Log an interaction - increases gravity score significantly"""
     person = await db.people.find_one({"id": person_id}, {"_id": 0})
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
     
-    # Boost gravity score (max 100)
-    new_score = min(100, person.get('gravity_score', 50) + 20)
+    previous_score = person.get('gravity_score', 0)
+    # Boost gravity score by 25 (max 100) - significant enough to see change
+    new_score = min(100, previous_score + 25)
     now = datetime.now(timezone.utc).isoformat()
     
     await db.people.update_one(
@@ -471,6 +472,8 @@ async def log_interaction(person_id: str):
     
     updated = await db.people.find_one({"id": person_id}, {"_id": 0})
     updated['orbit_zone'] = get_orbit_zone(updated.get('gravity_score', 0))
+    updated['previous_score'] = previous_score  # For animation feedback
+    updated['score_change'] = new_score - previous_score
     return updated
 
 @api_router.delete("/people/{person_id}")
