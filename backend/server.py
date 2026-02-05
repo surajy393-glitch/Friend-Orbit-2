@@ -722,7 +722,7 @@ async def telegram_webhook(secret: str, request: Request, background_tasks: Back
             if data.startswith('accept_'):
                 token = data.replace('accept_', '')
                 try:
-                    result = await accept_invite(token, str(user['id']))
+                    await accept_invite(token, str(user['id']))
                     await send_telegram_message(chat_id, "✅ Connected! You're now in their orbit.")
                     
                     # Notify inviter
