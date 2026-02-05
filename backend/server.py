@@ -434,7 +434,7 @@ async def create_person(person_data: PersonCreate, user_id: str):
     return doc
 
 @api_router.get("/people", response_model=List[Dict])
-async def get_people(user_id: str, include_archived: bool = False):
+async def get_people(user_id: str, include_archived: bool = False, user_timezone: str = "UTC"):
     """Get all people in user's orbit"""
     query = {"user_id": user_id}
     if not include_archived:
@@ -445,7 +445,16 @@ async def get_people(user_id: str, include_archived: bool = False):
     MAX_DISTANCE = 180
     MIN_DISTANCE = 50
     
-    # Calculate current orbit zones and distances
+    # Get user's timezone
+    try:
+        from zoneinfo import ZoneInfo
+        user_tz = ZoneInfo(user_timezone)
+    except:
+        user_tz = timezone.utc
+    
+    now_in_user_tz = datetime.now(timezone.utc).astimezone(user_tz)
+    
+    # Calculate current orbit zones, distances, and interaction availability
     for person in people:
         gravity = person.get('gravity_score', 0)
         person['orbit_zone'] = get_orbit_zone(gravity)
@@ -454,6 +463,26 @@ async def get_people(user_id: str, include_archived: bool = False):
         if 'distance_from_sun' not in person:
             clamped_score = max(0, gravity)
             person['distance_from_sun'] = round(MAX_DISTANCE - ((clamped_score / 100) * (MAX_DISTANCE - MIN_DISTANCE)))
+        
+        # Check if interaction is available today
+        last_interaction = person.get('last_interaction')
+        person['can_interact_today'] = True
+        person['next_interaction_at'] = None
+        
+        if last_interaction:
+            if isinstance(last_interaction, str):
+                last_dt = datetime.fromisoformat(last_interaction.replace('Z', '+00:00'))
+            else:
+                last_dt = last_interaction
+            
+            last_in_user_tz = last_dt.astimezone(user_tz)
+            
+            if last_in_user_tz.date() == now_in_user_tz.date():
+                person['can_interact_today'] = False
+                # Calculate time until midnight
+                tomorrow = now_in_user_tz.date() + timedelta(days=1)
+                midnight = datetime.combine(tomorrow, datetime.min.time()).replace(tzinfo=user_tz)
+                person['next_interaction_at'] = midnight.isoformat()
     
     return people
 
