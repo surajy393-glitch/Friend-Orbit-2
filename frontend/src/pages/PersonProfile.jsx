@@ -381,14 +381,39 @@ const PersonProfile = () => {
                 </Button>
               )}
               <Button 
-                className="btn-secondary"
+                className={`${person.can_interact_today ? 'btn-secondary' : 'btn-secondary opacity-60'}`}
                 onClick={handleLogInteraction}
+                disabled={!person.can_interact_today}
                 data-testid="log-interaction-btn"
               >
-                <Check className="w-4 h-4 mr-2" />
-                Log Interaction
+                {person.can_interact_today ? (
+                  <>
+                    <Check className="w-4 h-4 mr-2" />
+                    Log Interaction
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-4 h-4 mr-2" />
+                    {timeUntilReset || 'Tomorrow'}
+                  </>
+                )}
               </Button>
             </div>
+            
+            {/* Daily interaction info */}
+            {!person.can_interact_today && (
+              <div className="mt-3 p-3 bg-slate-800/50 rounded-xl border border-amber-500/20">
+                <div className="flex items-center gap-2 text-amber-400 text-sm">
+                  <Clock className="w-4 h-4" />
+                  <span>Today's interaction logged! Resets at midnight.</span>
+                </div>
+                {timeUntilReset && (
+                  <div className="text-xs text-slate-400 mt-1 ml-6">
+                    Next interaction available in {timeUntilReset}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
         
