@@ -55,8 +55,19 @@ const PersonProfile = () => {
   const handleLogInteraction = async () => {
     try {
       const res = await axios.post(`${API}/people/${id}/interaction`);
-      setPerson(res.data);
-      toast.success('Interaction logged! Gravity increased.');
+      
+      // Trigger animation
+      setInteractionAnimation(true);
+      setScoreChange(res.data.score_change || 25);
+      
+      // Update person after a brief delay to show animation
+      setTimeout(() => {
+        setPerson(res.data);
+        setInteractionAnimation(false);
+        setScoreChange(null);
+      }, 1500);
+      
+      toast.success(`+${res.data.score_change || 25}% Gravity! ${res.data.name} moved closer to you.`);
     } catch (error) {
       toast.error('Failed to log interaction');
     }
