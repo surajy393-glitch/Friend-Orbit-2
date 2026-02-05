@@ -268,7 +268,7 @@ const PersonProfile = () => {
               <div className="gravity-meter relative overflow-hidden">
                 <div 
                   className={`gravity-meter-fill ${getGravityColor(person.gravity_score)} transition-all duration-1000 ease-out`}
-                  style={{ width: `${person.gravity_score}%` }}
+                  style={{ width: `${Math.max(0, person.gravity_score)}%` }}
                 />
                 {interactionAnimation && (
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
@@ -278,6 +278,14 @@ const PersonProfile = () => {
                 <span className="text-xs text-slate-500 capitalize">
                   {person.orbit_zone === 'inner' ? 'Inner Circle' : 
                    person.orbit_zone === 'goldilocks' ? 'Goldilocks Zone' : 'Outer Rim'}
+                </span>
+                <span className="text-xs text-slate-500">
+                  Distance: {person.distance_from_sun || 280}px
+                </span>
+              </div>
+              <div className="flex justify-between mt-1">
+                <span className="text-xs text-slate-500">
+                  {person.pinned ? 'Pinned (no decay)' : '-4% per day missed'}
                 </span>
                 <span className="text-xs text-slate-500">
                   {person.last_interaction 
