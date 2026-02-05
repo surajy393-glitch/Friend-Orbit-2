@@ -797,10 +797,13 @@ async def telegram_webhook(secret: str, request: Request, background_tasks: Back
                         await send_telegram_message(chat_id, "This invite link has expired or is invalid.")
                 else:
                     # Regular start - show welcome
+                    # Add version parameter to force Telegram to reload fresh content
                     frontend_url = os.environ.get('REACT_APP_FRONTEND_URL', os.environ.get('REACT_APP_BACKEND_URL', 'https://gravity-hub-1.preview.emergentagent.com'))
+                    # Append cache-busting version parameter
+                    webapp_url = f"{frontend_url}?v=3.1"
                     reply_markup = {
                         "inline_keyboard": [[
-                            {"text": "🌌 Open Friend Orbit", "web_app": {"url": frontend_url}}
+                            {"text": "🌌 Open Friend Orbit", "web_app": {"url": webapp_url}}
                         ], [
                             {"text": "ℹ️ How it works", "callback_data": "how_it_works"},
                             {"text": "🔒 Privacy", "callback_data": "privacy"}
