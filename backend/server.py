@@ -442,8 +442,8 @@ async def get_people(user_id: str, include_archived: bool = False):
     
     people = await db.people.find(query, {"_id": 0}).to_list(1000)
     
-    MAX_DISTANCE = 280
-    MIN_DISTANCE = 60
+    MAX_DISTANCE = 180
+    MIN_DISTANCE = 50
     
     # Calculate current orbit zones and distances
     for person in people:
