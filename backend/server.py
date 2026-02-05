@@ -141,6 +141,7 @@ class Person(BaseModel):
     pinned: bool = False
     archived: bool = False
     gravity_score: float = 0.0  # Start at 0% - build relationship through interactions
+    distance_from_sun: int = 280  # Start at max distance (outer rim)
     last_interaction: Optional[datetime] = None
     telegram_user_id: Optional[str] = None
     connected: bool = False
@@ -237,33 +238,39 @@ def validate_telegram_init_data(init_data: str) -> Optional[Dict]:
 # ============== GRAVITY ENGINE ==============
 
 def calculate_gravity_decay(person: Dict) -> float:
-    """Calculate gravity decay based on time since last interaction"""
-    base_score = person.get('gravity_score', 80.0)
+    """Calculate gravity decay based on time since last interaction
+    
+    Rules:
+    - Each day missed: -4% gravity
+    - If gravity goes negative, planet disappears from universe view
+    - Planet reappears when gravity becomes positive again
+    """
+    base_score = person.get('gravity_score', 0.0)
     last_interaction = person.get('last_interaction')
-    relationship_type = person.get('relationship_type', 'friend')
     pinned = person.get('pinned', False)
     
     if pinned:
         return base_score  # No decay for pinned
     
     if not last_interaction:
-        return base_score
+        # If never interacted, decay from creation date
+        created_at = person.get('created_at')
+        if created_at:
+            if isinstance(created_at, str):
+                created_at = datetime.fromisoformat(created_at.replace('Z', '+00:00'))
+            days_since = (datetime.now(timezone.utc) - created_at).days
+        else:
+            days_since = 0
+    else:
+        if isinstance(last_interaction, str):
+            last_interaction = datetime.fromisoformat(last_interaction.replace('Z', '+00:00'))
+        days_since = (datetime.now(timezone.utc) - last_interaction).days
     
-    if isinstance(last_interaction, str):
-        last_interaction = datetime.fromisoformat(last_interaction.replace('Z', '+00:00'))
+    # -4% per day missed (uniform for all relationship types)
+    daily_decay = 4.0
+    new_score = base_score - (days_since * daily_decay)
     
-    days_since = (datetime.now(timezone.utc) - last_interaction).days
-    
-    # Decay rates based on relationship type
-    decay_rates = {
-        'partner': 5.0,  # Slower decay
-        'family': 3.0,   # Slower decay
-        'friend': 2.0    # Normal decay
-    }
-    
-    daily_decay = decay_rates.get(relationship_type, 2.0)
-    new_score = max(0, base_score - (days_since * daily_decay))
-    
+    # Allow negative scores - planets with negative gravity will be hidden
     return round(new_score, 1)
 
 def get_orbit_zone(gravity_score: float) -> str:
@@ -455,25 +462,40 @@ async def update_person(person_id: str, update_data: PersonUpdate):
 
 @api_router.post("/people/{person_id}/interaction", response_model=Dict)
 async def log_interaction(person_id: str):
-    """Log an interaction - increases gravity score significantly"""
+    """Log an interaction - increases gravity score by 2%"""
     person = await db.people.find_one({"id": person_id}, {"_id": 0})
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
     
     previous_score = person.get('gravity_score', 0)
-    # Boost gravity score by 25 (max 100) - significant enough to see change
-    new_score = min(100, previous_score + 25)
+    previous_distance = person.get('distance_from_sun', 280)  # Max distance if not set
+    
+    # Boost gravity score by 2% (max 100)
+    new_score = min(100, previous_score + 2)
+    
+    # Calculate new distance: 0% gravity = 280px (farthest), 100% = 60px (closest)
+    # Distance decreases as gravity increases
+    MAX_DISTANCE = 280
+    MIN_DISTANCE = 60
+    new_distance = MAX_DISTANCE - ((new_score / 100) * (MAX_DISTANCE - MIN_DISTANCE))
+    
     now = datetime.now(timezone.utc).isoformat()
     
     await db.people.update_one(
         {"id": person_id},
-        {"$set": {"gravity_score": new_score, "last_interaction": now}}
+        {"$set": {
+            "gravity_score": new_score, 
+            "last_interaction": now,
+            "distance_from_sun": round(new_distance)
+        }}
     )
     
     updated = await db.people.find_one({"id": person_id}, {"_id": 0})
     updated['orbit_zone'] = get_orbit_zone(updated.get('gravity_score', 0))
-    updated['previous_score'] = previous_score  # For animation feedback
+    updated['previous_score'] = previous_score
     updated['score_change'] = new_score - previous_score
+    updated['previous_distance'] = previous_distance
+    updated['distance_change'] = round(previous_distance - new_distance, 1)
     return updated
 
 @api_router.delete("/people/{person_id}")
