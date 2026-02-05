@@ -39,7 +39,7 @@ class ErrorBoundary extends Component {
               Something went wrong
             </h1>
             <p className="text-slate-400 mb-6">
-              Don't worry, your data is safe. Try refreshing the page or going back home.
+              Don&apos;t worry, your data is safe. Try refreshing the page or going back home.
             </p>
             
             <div className="flex gap-3 justify-center">
