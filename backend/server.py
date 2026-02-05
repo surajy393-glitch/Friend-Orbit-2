@@ -899,7 +899,7 @@ async def telegram_webhook(secret: str, request: Request, background_tasks: Back
                     # Add version parameter to force Telegram to reload fresh content
                     frontend_url = os.environ.get('REACT_APP_FRONTEND_URL', os.environ.get('REACT_APP_BACKEND_URL', 'https://gravity-hub-1.preview.emergentagent.com'))
                     # Append cache-busting version parameter
-                    webapp_url = f"{frontend_url}?v=3.1"
+                    webapp_url = f"{frontend_url}?v=3.2"
                     reply_markup = {
                         "inline_keyboard": [[
                             {"text": "🌌 Open Friend Orbit", "web_app": {"url": webapp_url}}
