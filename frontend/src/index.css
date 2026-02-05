@@ -304,6 +304,16 @@ h1, h2, h3, h4, h5, h6 {
   animation: meteor-float 5s ease-in-out infinite;
 }
 
+/* Shimmer animation for gravity meter */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 1s ease-in-out;
+}
+
 /* Planet colors by archetype */
 .planet-anchor {
   background: linear-gradient(135deg, #10B981, #0D9488);
