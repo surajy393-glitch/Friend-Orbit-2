@@ -291,8 +291,8 @@ async def run_gravity_decay():
     - Negative gravity planets will be hidden from UI
     """
     logger.info("Running gravity decay job...")
-    MAX_DISTANCE = 280
-    MIN_DISTANCE = 60
+    MAX_DISTANCE = 180
+    MIN_DISTANCE = 50
     
     try:
         async for person in db.people.find({"archived": False}):
