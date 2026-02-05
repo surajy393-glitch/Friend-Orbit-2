@@ -91,6 +91,24 @@ class PersonCreate(BaseModel):
     cadence_days: int = 7
     tags: List[str] = []
     pinned: bool = False
+    
+    @field_validator('relationship_type')
+    @classmethod
+    def validate_relationship_type(cls, v):
+        if v not in VALID_RELATIONSHIP_TYPES:
+            raise ValueError(f'relationship_type must be one of {VALID_RELATIONSHIP_TYPES}')
+        return v
+    
+    @field_validator('archetype')
+    @classmethod
+    def validate_archetype(cls, v):
+        if v is None:
+            return 'Anchor'  # Default
+        # Normalize case (accept 'anchor', 'ANCHOR', etc.)
+        normalized = v.capitalize()
+        if normalized not in VALID_ARCHETYPES:
+            raise ValueError(f'archetype must be one of {VALID_ARCHETYPES}')
+        return normalized
 
 class PersonUpdate(BaseModel):
     name: Optional[str] = None
@@ -99,6 +117,16 @@ class PersonUpdate(BaseModel):
     tags: Optional[List[str]] = None
     pinned: Optional[bool] = None
     archived: Optional[bool] = None
+    
+    @field_validator('archetype')
+    @classmethod
+    def validate_archetype(cls, v):
+        if v is None:
+            return None
+        normalized = v.capitalize()
+        if normalized not in VALID_ARCHETYPES:
+            raise ValueError(f'archetype must be one of {VALID_ARCHETYPES}')
+        return normalized
 
 class Person(BaseModel):
     model_config = ConfigDict(extra="ignore")
