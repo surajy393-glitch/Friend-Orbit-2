@@ -481,6 +481,35 @@ async def archive_person(person_id: str):
         raise HTTPException(status_code=404, detail="Person not found")
     return {"message": "Person archived", "id": person_id}
 
+@api_router.post("/people/{person_id}/restore", response_model=Dict)
+async def restore_person(person_id: str):
+    """Restore an archived person back to active"""
+    result = await db.people.update_one(
+        {"id": person_id, "archived": True},
+        {"$set": {"archived": False, "gravity_score": 50.0}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Archived person not found")
+    
+    person = await db.people.find_one({"id": person_id}, {"_id": 0})
+    person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
+    
+    return person
+
+@api_router.delete("/people/{person_id}/permanent")
+async def permanently_delete_person(person_id: str):
+    """Permanently delete a person (no recovery)"""
+    await db.meteors.delete_many({"person_id": person_id})
+    await db.invites.delete_many({"person_id": person_id})
+    
+    result = await db.people.delete_one({"id": person_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Person not found")
+    
+    return {"message": "Person permanently deleted", "id": person_id}
+
 # ---------- METEOR ROUTES ----------
 
 @api_router.post("/meteors", response_model=Dict)
