@@ -284,6 +284,9 @@ const Universe = () => {
         suggestions={batteryStatus?.suggestions || []}
       />
       
+      {/* Version indicator - remove after confirming update */}
+      <div className="fixed bottom-20 right-2 text-[8px] text-slate-600 z-50">v2.0-3D</div>
+      
       {/* Empty State */}
       {people.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
