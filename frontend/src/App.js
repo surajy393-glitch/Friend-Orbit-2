@@ -8,6 +8,7 @@ import Universe from "./pages/Universe";
 import Setup from "./pages/Setup";
 import PersonProfile from "./pages/PersonProfile";
 import Settings from "./pages/Settings";
+import Archived from "./pages/Archived";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
@@ -94,6 +95,7 @@ function App() {
             <Route path="/universe" element={<Universe />} />
             <Route path="/person/:id" element={<PersonProfile />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/archived" element={<Archived />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" richColors />
