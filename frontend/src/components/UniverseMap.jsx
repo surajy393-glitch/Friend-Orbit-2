@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
-const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
+const UniverseMap = ({ people, onPersonClick, suggestions = [], onInteractionAnimated }) => {
+  const [animatingPlanet, setAnimatingPlanet] = useState(null);
+  
   // Deterministic hash function for consistent positioning
   const hashCode = (str) => {
     let hash = 0;
@@ -12,12 +14,24 @@ const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
     return Math.abs(hash);
   };
 
+  // Get orbit duration based on zone (outer = slower, inner = faster)
+  const getOrbitDuration = (zone, index) => {
+    const baseDuration = zone === 'inner' ? 20 : zone === 'goldilocks' ? 35 : 50;
+    // Add slight variation based on index
+    return baseDuration + (index % 5) * 2;
+  };
+
+  // Get starting angle based on person ID for variety
+  const getStartAngle = (personId) => {
+    return (hashCode(personId) % 360);
+  };
+
   // Calculate positions for people based on their gravity scores
   const planetPositions = useMemo(() => {
     const positions = [];
-    const innerRadius = 80;   // Inner circle
-    const midRadius = 150;    // Goldilocks zone
-    const outerRadius = 220;  // Outer rim
+    const innerRadius = 75;   // Inner circle
+    const midRadius = 140;    // Goldilocks zone
+    const outerRadius = 205;  // Outer rim
     
     // Group people by orbit zone
     const inner = people.filter(p => p.gravity_score >= 60);
@@ -26,43 +40,43 @@ const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
     
     // Position inner circle planets
     inner.forEach((person, i) => {
-      const angle = (i / Math.max(inner.length, 1)) * 2 * Math.PI - Math.PI / 2;
-      const offset = (hashCode(person.id) % 20) - 10;
-      const radius = innerRadius + offset;
       positions.push({
         ...person,
-        x: Math.cos(angle) * radius,
-        y: Math.sin(angle) * radius,
-        size: 48,
-        zone: 'inner'
+        radius: innerRadius,
+        size: 44,
+        zone: 'inner',
+        orbitDuration: getOrbitDuration('inner', i),
+        startAngle: getStartAngle(person.id),
+        orbitIndex: i,
+        totalInOrbit: inner.length
       });
     });
     
     // Position goldilocks zone planets
     goldilocks.forEach((person, i) => {
-      const angle = (i / Math.max(goldilocks.length, 1)) * 2 * Math.PI - Math.PI / 2;
-      const offset = (hashCode(person.id) % 25) - 12;
-      const radius = midRadius + offset;
       positions.push({
         ...person,
-        x: Math.cos(angle) * radius,
-        y: Math.sin(angle) * radius,
-        size: 40,
-        zone: 'goldilocks'
+        radius: midRadius,
+        size: 38,
+        zone: 'goldilocks',
+        orbitDuration: getOrbitDuration('goldilocks', i),
+        startAngle: getStartAngle(person.id),
+        orbitIndex: i,
+        totalInOrbit: goldilocks.length
       });
     });
     
     // Position outer rim planets
     outer.forEach((person, i) => {
-      const angle = (i / Math.max(outer.length, 1)) * 2 * Math.PI - Math.PI / 2;
-      const offset = (hashCode(person.id) % 30) - 15;
-      const radius = outerRadius + offset;
       positions.push({
         ...person,
-        x: Math.cos(angle) * radius,
-        y: Math.sin(angle) * radius,
-        size: 36,
-        zone: 'outer'
+        radius: outerRadius,
+        size: 32,
+        zone: 'outer',
+        orbitDuration: getOrbitDuration('outer', i),
+        startAngle: getStartAngle(person.id),
+        orbitIndex: i,
+        totalInOrbit: outer.length
       });
     });
     
@@ -85,96 +99,132 @@ const UniverseMap = ({ people, onPersonClick, suggestions = [] }) => {
     return suggestions.some(s => s.id === personId);
   };
 
+  // Trigger animation when a planet is clicked (for interaction feedback)
+  const triggerInteractionAnimation = (planetId) => {
+    setAnimatingPlanet(planetId);
+    setTimeout(() => setAnimatingPlanet(null), 1500);
+  };
+
   return (
-    <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-      {/* Orbit rings */}
-      <div 
-        className="orbit-ring orbit-ring-inner absolute"
-        style={{ width: 160, height: 160 }}
-      />
-      <div 
-        className="orbit-ring orbit-ring-goldilocks absolute"
-        style={{ width: 300, height: 300 }}
-      />
-      <div 
-        className="orbit-ring orbit-ring-outer absolute"
-        style={{ width: 440, height: 440 }}
-      />
-      
-      {/* Sun (User) */}
-      <div 
-        className="absolute sun w-16 h-16 rounded-full z-30 cursor-default"
-        data-testid="universe-sun"
-      >
-        <div className="absolute inset-0 rounded-full animate-pulse-glow opacity-50" 
-          style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.4) 0%, transparent 70%)' }} 
-        />
+    <div className="absolute inset-0 flex items-center justify-center overflow-hidden perspective-1000">
+      {/* 3D Container */}
+      <div className="universe-container relative" style={{ 
+        transformStyle: 'preserve-3d',
+        transform: 'rotateX(60deg)',
+        width: '500px',
+        height: '500px'
+      }}>
+        
+        {/* Orbit rings - now as actual circles */}
+        <div className="orbit-ring-3d orbit-ring-inner-3d" />
+        <div className="orbit-ring-3d orbit-ring-goldilocks-3d" />
+        <div className="orbit-ring-3d orbit-ring-outer-3d" />
+        
+        {/* Sun (User) - stays flat */}
+        <div 
+          className="absolute sun w-14 h-14 rounded-full z-30"
+          style={{ 
+            left: '50%', 
+            top: '50%', 
+            transform: 'translate(-50%, -50%) rotateX(-60deg)',
+          }}
+          data-testid="universe-sun"
+        >
+          <div className="absolute inset-0 rounded-full animate-sun-pulse" />
+        </div>
+        
+        {/* Orbiting Planets */}
+        {planetPositions.map((planet, index) => {
+          // Calculate initial position offset based on index to spread planets
+          const angleOffset = planet.totalInOrbit > 1 
+            ? (planet.orbitIndex / planet.totalInOrbit) * 360 
+            : planet.startAngle;
+          
+          return (
+            <div
+              key={planet.id}
+              className="planet-orbit-path"
+              style={{
+                position: 'absolute',
+                width: planet.radius * 2,
+                height: planet.radius * 2,
+                left: `calc(50% - ${planet.radius}px)`,
+                top: `calc(50% - ${planet.radius}px)`,
+                animation: `orbit3d ${planet.orbitDuration}s linear infinite`,
+                animationDelay: `-${(angleOffset / 360) * planet.orbitDuration}s`,
+              }}
+            >
+              <button
+                onClick={() => {
+                  triggerInteractionAnimation(planet.id);
+                  onPersonClick(planet);
+                }}
+                className={`
+                  planet-3d absolute rounded-full cursor-pointer
+                  ${getPlanetClass(planet)}
+                  ${getGlowClass(planet.gravity_score)}
+                  ${isSuggested(planet.id) ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent' : ''}
+                  ${animatingPlanet === planet.id ? 'animate-interaction-boost' : ''}
+                  hover:scale-125 active:scale-95 transition-transform
+                `}
+                style={{
+                  width: planet.size,
+                  height: planet.size,
+                  top: 0,
+                  left: `calc(50% - ${planet.size / 2}px)`,
+                  transform: 'rotateX(-60deg)',
+                  zIndex: 20,
+                }}
+                data-testid={`planet-${planet.id}`}
+              >
+                {/* Planet label - counter-rotate to stay readable */}
+                <div 
+                  className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none"
+                  style={{ top: planet.size + 6 }}
+                >
+                  <span className={`text-xs font-medium drop-shadow-lg ${
+                    planet.zone === 'inner' ? 'text-white' :
+                    planet.zone === 'goldilocks' ? 'text-slate-300' : 'text-slate-400'
+                  }`}>
+                    {planet.name}
+                  </span>
+                </div>
+                
+                {/* Gravity percentage indicator */}
+                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-slate-500">
+                  {Math.round(planet.gravity_score)}%
+                </div>
+                
+                {/* Suggested indicator */}
+                {isSuggested(planet.id) && (
+                  <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 flex items-center justify-center animate-pulse">
+                    <span className="text-[8px] text-slate-900 font-bold">!</span>
+                  </div>
+                )}
+                
+                {/* Partner badge */}
+                {planet.relationship_type === 'partner' && (
+                  <div className="absolute -bottom-1 -right-1 text-xs">💞</div>
+                )}
+              </button>
+            </div>
+          );
+        })}
       </div>
       
-      {/* Zone labels */}
-      <div className="absolute text-[10px] text-amber-500/40 font-medium uppercase tracking-widest"
-        style={{ top: 'calc(50% - 95px)' }}>
+      {/* Zone labels - outside 3D container */}
+      <div className="absolute text-[10px] text-amber-500/50 font-medium uppercase tracking-widest z-40"
+        style={{ top: 'calc(50% - 50px)' }}>
         Inner Circle
       </div>
-      <div className="absolute text-[10px] text-violet-500/30 font-medium uppercase tracking-widest"
-        style={{ top: 'calc(50% - 165px)' }}>
+      <div className="absolute text-[10px] text-violet-500/40 font-medium uppercase tracking-widest z-40"
+        style={{ top: 'calc(50% - 100px)' }}>
         Goldilocks Zone
       </div>
-      <div className="absolute text-[10px] text-slate-500/30 font-medium uppercase tracking-widest"
-        style={{ top: 'calc(50% - 235px)' }}>
+      <div className="absolute text-[10px] text-slate-500/30 font-medium uppercase tracking-widest z-40"
+        style={{ top: 'calc(50% - 150px)' }}>
         Outer Rim
       </div>
-      
-      {/* Planets */}
-      {planetPositions.map((planet, index) => (
-        <button
-          key={planet.id}
-          onClick={() => onPersonClick(planet)}
-          className={`
-            absolute rounded-full cursor-pointer transition-all duration-300
-            ${getPlanetClass(planet)}
-            ${getGlowClass(planet.gravity_score)}
-            ${isSuggested(planet.id) ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent' : ''}
-            hover:scale-110 active:scale-95
-            animate-orbit-entry
-          `}
-          style={{
-            width: planet.size,
-            height: planet.size,
-            left: `calc(50% + ${planet.x}px - ${planet.size / 2}px)`,
-            top: `calc(50% + ${planet.y}px - ${planet.size / 2}px)`,
-            animationDelay: `${index * 0.05}s`,
-            zIndex: 20
-          }}
-          data-testid={`planet-${planet.id}`}
-          title={planet.name}
-        >
-          {/* Planet label */}
-          <div 
-            className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none"
-            style={{ top: planet.size + 4 }}
-          >
-            <span className={`text-xs font-medium ${
-              planet.zone === 'inner' ? 'text-white' :
-              planet.zone === 'goldilocks' ? 'text-slate-300' : 'text-slate-500'
-            }`}>
-              {planet.name}
-            </span>
-          </div>
-          
-          {/* Suggested indicator */}
-          {isSuggested(planet.id) && (
-            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 flex items-center justify-center animate-pulse">
-              <span className="text-[8px] text-slate-900 font-bold">!</span>
-            </div>
-          )}
-          
-          {/* Partner badge */}
-          {planet.relationship_type === 'partner' && (
-            <div className="absolute -bottom-1 -right-1 text-xs">💞</div>
-          )}
-        </button>
-      ))}
     </div>
   );
 };
