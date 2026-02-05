@@ -6,8 +6,8 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional, Dict, Any
+from pydantic import BaseModel, Field, ConfigDict, field_validator
+from typing import List, Optional, Dict, Any, Literal
 import uuid
 from datetime import datetime, timezone, timedelta
 import hashlib
@@ -17,6 +17,11 @@ from urllib.parse import parse_qsl
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 import httpx
+
+# Valid archetypes and relationship types
+VALID_ARCHETYPES = ['Anchor', 'Spark', 'Sage', 'Comet']
+VALID_RELATIONSHIP_TYPES = ['partner', 'family', 'friend']
+VALID_DRIFT_STRICTNESS = ['gentle', 'normal', 'strict']
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
