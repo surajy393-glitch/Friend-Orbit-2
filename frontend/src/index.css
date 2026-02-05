@@ -147,22 +147,22 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .orbit-ring-inner-flat {
-  width: 180px;
-  height: 180px;
+  width: 130px;
+  height: 130px;
   border-color: rgba(245, 158, 11, 0.3);
   box-shadow: 0 0 30px rgba(245, 158, 11, 0.1) inset;
 }
 
 .orbit-ring-goldilocks-flat {
-  width: 340px;
-  height: 340px;
+  width: 230px;
+  height: 230px;
   border-color: rgba(139, 92, 246, 0.2);
   box-shadow: 0 0 40px rgba(139, 92, 246, 0.05) inset;
 }
 
 .orbit-ring-outer-flat {
-  width: 500px;
-  height: 500px;
+  width: 340px;
+  height: 340px;
   border-color: rgba(100, 116, 139, 0.15);
   box-shadow: 0 0 50px rgba(100, 116, 139, 0.03) inset;
 }
