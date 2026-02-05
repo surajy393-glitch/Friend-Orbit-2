@@ -449,7 +449,7 @@ async def get_people(user_id: str, include_archived: bool = False, user_timezone
     try:
         from zoneinfo import ZoneInfo
         user_tz = ZoneInfo(user_timezone)
-    except:
+    except Exception:
         user_tz = timezone.utc
     
     now_in_user_tz = datetime.now(timezone.utc).astimezone(user_tz)
