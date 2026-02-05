@@ -496,20 +496,55 @@ async def update_person(person_id: str, update_data: PersonUpdate):
     return person
 
 @api_router.post("/people/{person_id}/interaction", response_model=Dict)
-async def log_interaction(person_id: str):
-    """Log an interaction - increases gravity score by 2%"""
+async def log_interaction(person_id: str, user_timezone: str = "UTC"):
+    """Log an interaction - increases gravity score by 2%
+    
+    Limited to ONE interaction per person per day.
+    Resets at 00:00 in the user's timezone.
+    """
     person = await db.people.find_one({"id": person_id}, {"_id": 0})
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
     
+    # Check if interaction already logged today (in user's timezone)
+    last_interaction = person.get('last_interaction')
+    if last_interaction:
+        if isinstance(last_interaction, str):
+            last_interaction_dt = datetime.fromisoformat(last_interaction.replace('Z', '+00:00'))
+        else:
+            last_interaction_dt = last_interaction
+        
+        # Convert to user's timezone to check if it's the same day
+        try:
+            from zoneinfo import ZoneInfo
+            user_tz = ZoneInfo(user_timezone)
+        except:
+            user_tz = timezone.utc
+        
+        now_in_user_tz = datetime.now(timezone.utc).astimezone(user_tz)
+        last_in_user_tz = last_interaction_dt.astimezone(user_tz)
+        
+        # Check if last interaction was on the same calendar day in user's timezone
+        if last_in_user_tz.date() == now_in_user_tz.date():
+            # Calculate time until midnight in user's timezone
+            tomorrow = now_in_user_tz.date() + timedelta(days=1)
+            midnight = datetime.combine(tomorrow, datetime.min.time()).replace(tzinfo=user_tz)
+            time_until_reset = midnight - now_in_user_tz
+            hours_left = int(time_until_reset.total_seconds() // 3600)
+            minutes_left = int((time_until_reset.total_seconds() % 3600) // 60)
+            
+            raise HTTPException(
+                status_code=429, 
+                detail=f"Already interacted today. Resets in {hours_left}h {minutes_left}m"
+            )
+    
     previous_score = person.get('gravity_score', 0)
-    previous_distance = person.get('distance_from_sun', 180)  # Max distance if not set
+    previous_distance = person.get('distance_from_sun', 180)
     
     # Boost gravity score by 2% (max 100)
     new_score = min(100, previous_score + 2)
     
     # Calculate new distance: 0% gravity = 180px (farthest), 100% = 50px (closest)
-    # Distance decreases as gravity increases
     MAX_DISTANCE = 180
     MIN_DISTANCE = 50
     new_distance = MAX_DISTANCE - ((new_score / 100) * (MAX_DISTANCE - MIN_DISTANCE))
@@ -531,6 +566,7 @@ async def log_interaction(person_id: str):
     updated['score_change'] = new_score - previous_score
     updated['previous_distance'] = previous_distance
     updated['distance_change'] = round(previous_distance - new_distance, 1)
+    updated['interaction_locked_until_midnight'] = True
     return updated
 
 @api_router.delete("/people/{person_id}")
