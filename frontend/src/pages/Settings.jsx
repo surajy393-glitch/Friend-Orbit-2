@@ -25,9 +25,9 @@ const Settings = () => {
     display_name: user?.display_name || '',
     inner_circle_size: user?.inner_circle_size || 6,
     drift_strictness: user?.drift_strictness || 'normal',
-    daily_reminder: true,
-    drift_alerts: true,
-    digest_time: '10:00'
+    daily_reminder: user?.daily_reminder ?? true,
+    drift_alerts: user?.drift_alerts ?? true,
+    digest_time: user?.digest_time || '10:00'
   });
 
   const handleSave = async (field, value) => {
