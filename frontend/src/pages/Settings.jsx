@@ -66,6 +66,26 @@ const Settings = () => {
     }
   };
 
+  const handleExportData = async () => {
+    try {
+      const res = await axios.get(`${API}/users/${user.id}/export`);
+      const dataStr = JSON.stringify(res.data, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `friend-orbit-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('Data exported successfully!');
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error('Failed to export data');
+    }
+  };
+
   return (
     <div className="min-h-screen relative" data-testid="settings-page">
       {/* Stars background */}
