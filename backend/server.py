@@ -581,7 +581,7 @@ async def log_interaction(person_id: str, user_timezone: str = "UTC"):
         try:
             from zoneinfo import ZoneInfo
             user_tz = ZoneInfo(user_timezone)
-        except:
+        except Exception:
             user_tz = timezone.utc
         
         now_in_user_tz = datetime.now(timezone.utc).astimezone(user_tz)
