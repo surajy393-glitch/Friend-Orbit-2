@@ -8,7 +8,7 @@ import { Switch } from '../components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
 import { Slider } from '../components/ui/slider';
 import { toast } from 'sonner';
-import { ArrowLeft, User, Orbit, Bell, Shield, Download, Trash2 } from 'lucide-react';
+import { ArrowLeft, User, Orbit, Bell, Shield, Download, Trash2, Archive } from 'lucide-react';
 import axios from 'axios';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { 
