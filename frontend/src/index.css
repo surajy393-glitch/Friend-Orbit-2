@@ -135,44 +135,40 @@ h1, h2, h3, h4, h5, h6 {
   100% { opacity: 1; }
 }
 
-/* 3D Perspective */
-.perspective-1000 {
-  perspective: 1000px;
-}
-
-/* 3D Orbit rings */
-.orbit-ring-3d {
+/* Flat Orbit rings - decorative zones */
+.orbit-ring-flat {
   position: absolute;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-.orbit-ring-inner-3d {
-  width: 150px;
-  height: 150px;
-  border-color: rgba(245, 158, 11, 0.25);
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.1);
+.orbit-ring-inner-flat {
+  width: 180px;
+  height: 180px;
+  border-color: rgba(245, 158, 11, 0.3);
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.1) inset;
 }
 
-.orbit-ring-goldilocks-3d {
-  width: 280px;
-  height: 280px;
+.orbit-ring-goldilocks-flat {
+  width: 340px;
+  height: 340px;
   border-color: rgba(139, 92, 246, 0.2);
-  box-shadow: 0 0 25px rgba(139, 92, 246, 0.08);
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.05) inset;
 }
 
-.orbit-ring-outer-3d {
-  width: 410px;
-  height: 410px;
+.orbit-ring-outer-flat {
+  width: 500px;
+  height: 500px;
   border-color: rgba(100, 116, 139, 0.15);
-  box-shadow: 0 0 30px rgba(100, 116, 139, 0.05);
+  box-shadow: 0 0 50px rgba(100, 116, 139, 0.03) inset;
 }
 
-/* 3D Orbit animation - planets revolve around sun */
-@keyframes orbit3d {
+/* Flat Orbit animation - planets revolve around sun (2D, upright) */
+@keyframes orbitFlat {
   from {
     transform: rotate(0deg);
   }
@@ -181,10 +177,26 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Planet in 3D space */
-.planet-3d {
-  transform-style: preserve-3d;
-  backface-visibility: visible;
+/* Counter rotation to keep planets upright while orbiting */
+@keyframes counterRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Planet orbit container */
+.planet-orbit-container {
+  pointer-events: none;
+}
+
+/* Planet button - clickable */
+.planet-button {
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Sun pulse animation */
@@ -208,28 +220,28 @@ h1, h2, h3, h4, h5, h6 {
   animation: sun-pulse 3s ease-in-out infinite;
 }
 
-/* Interaction boost animation - planet glows and moves closer temporarily */
-@keyframes interaction-boost {
+/* Interaction boost animation - planet glows and pulses (flat version) */
+@keyframes interaction-boost-flat {
   0% {
-    transform: rotateX(-60deg) scale(1);
+    transform: rotate(0deg) scale(1);
     filter: brightness(1);
   }
   25% {
-    transform: rotateX(-60deg) scale(1.4) translateY(-10px);
-    filter: brightness(1.5) drop-shadow(0 0 20px currentColor);
+    transform: rotate(0deg) scale(1.5);
+    filter: brightness(1.6) drop-shadow(0 0 25px currentColor);
   }
   50% {
-    transform: rotateX(-60deg) scale(1.3) translateY(-8px);
-    filter: brightness(1.4) drop-shadow(0 0 15px currentColor);
+    transform: rotate(0deg) scale(1.3);
+    filter: brightness(1.4) drop-shadow(0 0 20px currentColor);
   }
   100% {
-    transform: rotateX(-60deg) scale(1);
+    transform: rotate(0deg) scale(1);
     filter: brightness(1);
   }
 }
 
-.animate-interaction-boost {
-  animation: interaction-boost 1.5s ease-out forwards !important;
+.animate-interaction-boost-flat {
+  animation: interaction-boost-flat 1.5s ease-out forwards !important;
 }
 
 /* Legacy orbit rings for fallback */
