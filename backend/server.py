@@ -656,7 +656,7 @@ async def telegram_webhook(secret: str, request: Request, background_tasks: Back
                         await send_telegram_message(chat_id, "This invite link has expired or is invalid.")
                 else:
                     # Regular start - show welcome
-                    frontend_url = os.environ.get('REACT_APP_FRONTEND_URL', os.environ.get('REACT_APP_BACKEND_URL', 'https://orbit-beta-preview.preview.emergentagent.com'))
+                    frontend_url = os.environ.get('REACT_APP_FRONTEND_URL', os.environ.get('REACT_APP_BACKEND_URL', 'https://friend-orbit-app.preview.emergentagent.com'))
                     reply_markup = {
                         "inline_keyboard": [[
                             {"text": "🌌 Open Friend Orbit", "web_app": {"url": frontend_url}}

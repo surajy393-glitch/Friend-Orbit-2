@@ -5,7 +5,7 @@
     "critical_bugs": [
       {
         "endpoint": "All /api/* endpoints",
-        "issue": "External URL https://orbit-beta-preview.preview.emergentagent.com/api/* returns 404 - Kubernetes ingress routing not configured correctly",
+        "issue": "External URL https://friend-orbit-app.preview.emergentagent.com/api/* returns 404 - Kubernetes ingress routing not configured correctly",
         "impact": "Frontend cannot communicate with backend through public URL, blocking all dynamic functionality",
         "fix_priority": "CRITICAL"
       }
@@ -51,8 +51,8 @@
   "action_item_for_main_agent": {
     "critical_fixes": [
       "Fix Kubernetes ingress configuration to route /api/* requests to backend service on port 8001",
-      "Verify external URL routing: https://orbit-beta-preview.preview.emergentagent.com/api/health should return backend response",
-      "Ensure Telegram webhook URL https://orbit-beta-preview.preview.emergentagent.com/api/telegram/webhook/fo_webhook_secret_2024 is accessible externally",
+      "Verify external URL routing: https://friend-orbit-app.preview.emergentagent.com/api/health should return backend response",
+      "Ensure Telegram webhook URL https://friend-orbit-app.preview.emergentagent.com/api/telegram/webhook/fo_webhook_secret_2024 is accessible externally",
       "Test 'Wake up servers' button functionality if it's intended to activate backend routing"
     ],
     "testing_priority": "HIGH - Backend functionality is perfect but inaccessible through public URL"

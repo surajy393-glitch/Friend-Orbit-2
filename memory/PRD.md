@@ -36,7 +36,7 @@ Friend Orbit is a Telegram WebApp that helps users maintain and visualize their 
 6. Frontend and backend services running
 
 ## Configuration
-- **Preview URL**: https://1d0169df-30f1-41ec-9950-fca3992932b8.preview.emergentagent.com
+- **Preview URL**: https://friend-orbit-app.preview.emergentagent.com
 - **Telegram Bot**: @Friendorbitbot
 - **Webhook**: Configured and active
 

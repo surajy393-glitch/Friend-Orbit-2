@@ -5,7 +5,7 @@ import sys
 
 class FriendOrbitAPITester:
     def __init__(self):
-        self.base_url = "https://orbit-beta-preview.preview.emergentagent.com/api"
+        self.base_url = "https://friend-orbit-app.preview.emergentagent.com/api"
         self.test_user_id = "test_user_123"
         self.user_data = {}
         self.person_ids = []
