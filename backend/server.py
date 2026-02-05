@@ -817,6 +817,52 @@ async def get_user_stats(user_id: str):
         "drifting_names": [p['name'] for p in drifting[:5]]
     }
 
+# ============== DELETE ALL USER DATA ==============
+
+@api_router.delete("/users/{user_id}/data", response_model=Dict)
+async def delete_all_user_data(user_id: str):
+    """Delete all data for a user and reset to fresh start"""
+    # Verify user exists
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Delete all people
+    people_result = await db.people.delete_many({"user_id": user_id})
+    
+    # Delete all meteors
+    meteors_result = await db.meteors.delete_many({"user_id": user_id})
+    
+    # Delete all battery logs
+    battery_result = await db.battery_logs.delete_many({"user_id": user_id})
+    
+    # Delete all invites (both sent and received)
+    invites_result = await db.invites.delete_many({"inviter_id": user_id})
+    
+    # Reset user to fresh state (not onboarded)
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {
+            "onboarded": False,
+            "last_battery": None,
+            "last_battery_at": None,
+            "inner_circle_size": 6,
+            "drift_strictness": "normal"
+        }}
+    )
+    
+    logger.info(f"Deleted all data for user {user_id}: {people_result.deleted_count} people, {meteors_result.deleted_count} meteors, {battery_result.deleted_count} battery logs")
+    
+    return {
+        "message": "All data deleted successfully",
+        "deleted": {
+            "people": people_result.deleted_count,
+            "meteors": meteors_result.deleted_count,
+            "battery_logs": battery_result.deleted_count,
+            "invites": invites_result.deleted_count
+        }
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
