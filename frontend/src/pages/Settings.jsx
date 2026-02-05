@@ -149,7 +149,7 @@ const Settings = () => {
                 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghost" className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-500/10">
+                    <Button variant="ghost" className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-500/10" data-testid="delete-all-data-btn">
                       <Trash2 className="w-4 h-4 mr-3" />
                       Delete All Data
                     </Button>
@@ -163,8 +163,13 @@ const Settings = () => {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel className="btn-secondary">Cancel</AlertDialogCancel>
-                      <AlertDialogAction className="bg-red-500 hover:bg-red-600 text-white">
-                        Delete Everything
+                      <AlertDialogAction 
+                        onClick={handleDeleteAllData}
+                        disabled={deleting}
+                        className="bg-red-500 hover:bg-red-600 text-white"
+                        data-testid="confirm-delete-btn"
+                      >
+                        {deleting ? 'Deleting...' : 'Delete Everything'}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
