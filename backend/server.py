@@ -943,54 +943,6 @@ async def export_user_data(user_id: str):
     
     return export_data
 
-# ============== ARCHIVED PEOPLE ==============
-
-@api_router.get("/people/archived", response_model=List[Dict])
-async def get_archived_people(user_id: str):
-    """Get all archived people for a user"""
-    people = await db.people.find(
-        {"user_id": user_id, "archived": True}, 
-        {"_id": 0}
-    ).to_list(1000)
-    
-    for person in people:
-        person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
-    
-    return people
-
-@api_router.post("/people/{person_id}/restore", response_model=Dict)
-async def restore_person(person_id: str):
-    """Restore an archived person back to active"""
-    result = await db.people.update_one(
-        {"id": person_id, "archived": True},
-        {"$set": {"archived": False, "gravity_score": 50.0}}  # Reset gravity to mid-point
-    )
-    
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Archived person not found")
-    
-    person = await db.people.find_one({"id": person_id}, {"_id": 0})
-    person['orbit_zone'] = get_orbit_zone(person.get('gravity_score', 0))
-    
-    return person
-
-@api_router.delete("/people/{person_id}/permanent")
-async def permanently_delete_person(person_id: str):
-    """Permanently delete a person (no recovery)"""
-    # First delete all meteors for this person
-    await db.meteors.delete_many({"person_id": person_id})
-    
-    # Delete all invites for this person
-    await db.invites.delete_many({"person_id": person_id})
-    
-    # Delete the person
-    result = await db.people.delete_one({"id": person_id})
-    
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Person not found")
-    
-    return {"message": "Person permanently deleted", "id": person_id}
-
 # Include the router in the main app
 app.include_router(api_router)
 
